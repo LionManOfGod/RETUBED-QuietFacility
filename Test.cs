@@ -33,7 +33,16 @@ class Test
         Check(9,1,1,0);
         Check(11,1,.5f,0);
         Check(12,1,0,0);
-        Console.WriteLine("11 transition checks passed");
+        // Hub: silent, one alerted character, then calm again.
+        s = new Score();
+        s.Observe(20,false,0,false);
+        Check(20.5f,.5f,0,0);
+        s.Observe(21,false,0,true);
+        Check(21.5f,.5f,.5f,0);
+        Check(24.9f,1,1,0);
+        Check(25,1,.5f,0);
+        Check(26,1,0,0);
+        Console.WriteLine("16 transition checks passed");
     }
 }
 

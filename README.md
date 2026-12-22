@@ -1,7 +1,7 @@
 # Quiet Facility
 
 A mod for the PC VR version of [RETUBED](https://github.com/TimBuckrue/RETUBED).
-Facilities stay quiet until something is after you.
+Facilities stay quiet until something is after you, and the Hub stays quiet until you upset someone.
 
 [Support LionManOfGod on Ko-fi](https://ko-fi.com/lionmanofgod) · [Download](https://github.com/LionManOfGod/RETUBED-QuietFacility/releases/latest) · [More of my RETUBED mods](https://github.com/LionManOfGod?tab=repositories&q=RETUBED)
 
@@ -12,9 +12,10 @@ Facilities stay quiet until something is after you.
 - **Silence while you explore** — Facility music fades out when nobody is after you.
 - **Music when you are hunted** — It fades in when enemies fight you, or when nearby guards investigate you or your gunshots.
 - **Intense when it counts** — An alarm, or four or more attackers, brings in the intense music.
-- **Ignores false alarms** — Civilians, friendly characters and general noises do not start the music.
+- **A quiet Hub** — Hub music only plays while a character there shows a question mark, an alert or a fleeing icon. It fades out after they calm down.
+- **Ignores false alarms** — In facilities, civilians, friendly characters and general noises do not start the music.
 
-It uses the game's own music and your music volume. Hub music is unchanged.
+It uses the game's own music and your music volume.
 
 ## Install
 

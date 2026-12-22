@@ -11,7 +11,7 @@ using System.Collections.Generic;
 
 namespace QuietFacility
 {
-    [BepInPlugin("local.retubed.quietfacility", "Quiet Facility", "1.1.0")]
+    [BepInPlugin("local.retubed.quietfacility", "Quiet Facility", "1.2.0")]
     public sealed class Plugin : BaseUnityPlugin
     {
         void Awake()
@@ -46,6 +46,52 @@ namespace QuietFacility
             foreach (var shot in recent)
                 if (shot.time > 0f && heard >= shot.time - .05f && heard <= shot.time + 2f &&
                     (shot.pos - sound.position).sqrMagnitude < .0025f) return true;
+            return false;
+        }
+    }
+
+    // The Hub uses the same music player. Its music only plays while a character
+    // there would show a question mark, exclamation mark or fleeing icon.
+    [HarmonyPatch(typeof(HubMusicController), "Start")]
+    static class Hub
+    {
+        static readonly AccessTools.FieldRef<MusicController, EventInstance> Instance =
+            AccessTools.FieldRefAccess<MusicController, EventInstance>("_musicInstance");
+        static MusicController music;
+
+        static void Postfix(MusicController ____musicController)
+        {
+            music = ____musicController;
+            if (music && Instance(music).isValid()) Instance(music).setVolume(0f);
+        }
+
+        internal static bool Owns(MusicController controller) => music && music == controller;
+
+        // Same rules as the icon above a character. The game only refreshes the
+        // icon in view, so read the state behind it instead.
+        static bool Alerted(Sosig s, Player player)
+        {
+            var body = s.body;
+            var brain = s.brain;
+            if (!body || !brain || !brain.isActiveAndEnabled || body.Dead || body.Stunned ||
+                body.Concussed || !body.FullyInControl) return false;
+            var action = brain.CurrentBehavior;
+            var status = action ? action.GetStatusSymbol() : SosigBody.StatusSymbol.None;
+            if (status != SosigBody.StatusSymbol.None)
+                return status == SosigBody.StatusSymbol.InCombat || status == SosigBody.StatusSymbol.Investigating ||
+                    status == SosigBody.StatusSymbol.Suppressed || status == SosigBody.StatusSymbol.Fleeing;
+            if (brain.IsInDangerOfAggro()) return true;
+            var assessment = brain.neutralThreatAssessment;
+            return assessment && player && assessment.Threshold < brain.memory.GetNeutralThreatLevel(player.AIEntity);
+        }
+
+        internal static bool AnyAlerted()
+        {
+            var ai = Singleton<AIManager>.I;
+            if (!ai) return false;
+            var player = Singleton<Player>.I;
+            foreach (var s in ai.sosigs)
+                if (s && s.isActiveAndEnabled && Alerted(s, player)) return true;
             return false;
         }
     }
@@ -119,10 +165,12 @@ namespace QuietFacility
             ref float ____globalIntensity, ref float ____globalSustainIntensity,
             List<MusicController.Envelope> ____envelopes)
         {
+            if (!____musicInstance.isValid()) return;
             var facility = Singleton<Facility>.I;
-            if (!facility || facility.MusicController != __instance || !____musicInstance.isValid()) return;
+            bool hub = Hub.Owns(__instance);
+            if (!hub && (!facility || facility.MusicController != __instance)) return;
             float now = Time.time;
-            if (owner != __instance || facility.State != Facility.GameState.Playing)
+            if (owner != __instance || (!hub && facility.State != Facility.GameState.Playing))
             {
                 owner = __instance;
                 score = null;
@@ -132,14 +180,16 @@ namespace QuietFacility
             if (score == null) { score = new Score(); nextCheck = now; }
             if (now >= nextCheck)
             {
-                Observe(now);
+                if (hub) score.Observe(now, false, 0, Hub.AnyAlerted());
+                else Observe(now);
                 nextCheck = now + 0.2f;
             }
             score.Tick(now, Time.deltaTime);
+            ____musicInstance.setVolume(score.Volume);
+            if (hub) return; // Keep the Hub track's own intensity.
             // Keep the game's FMOD parameter and debug display in sync.
             ____envelopes.Clear();
             ____globalSustainIntensity = ____globalIntensity = score.Intensity;
-            ____musicInstance.setVolume(score.Volume);
         }
     }
 }

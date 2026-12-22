@@ -1,5 +1,9 @@
 # Changes
 
+## 1.2.0
+
+- Hub music only plays while a character there is suspicious, alerted or fleeing.
+
 ## 1.1.0
 
 - Ignores civilians, friendly characters and general distractions.
