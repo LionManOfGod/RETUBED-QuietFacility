@@ -1,5 +1,9 @@
 # Changes
 
+## 1.2.1
+
+- The launcher can now update this mod from GitHub. Nothing else changed.
+
 ## 1.2.0
 
 - Hub music only plays while a character there is suspicious, alerted or fleeing.

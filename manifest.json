@@ -1,0 +1,8 @@
+{
+  "name": "Quiet_Facility",
+  "version_number": "1.2.1",
+  "website_url": "https://github.com/LionManOfGod/RETUBED-QuietFacility",
+  "description": "Music stays silent until enemies hunt or fight you in a facility, or a Hub character gets suspicious or alerted.",
+  "dependencies": [],
+  "github": "LionManOfGod/RETUBED-QuietFacility"
+}

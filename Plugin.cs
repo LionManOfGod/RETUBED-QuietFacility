@@ -11,7 +11,7 @@ using System.Collections.Generic;
 
 namespace QuietFacility
 {
-    [BepInPlugin("local.retubed.quietfacility", "Quiet Facility", "1.2.0")]
+    [BepInPlugin("local.retubed.quietfacility", "Quiet Facility", "1.2.1")]
     public sealed class Plugin : BaseUnityPlugin
     {
         void Awake()
