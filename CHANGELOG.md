@@ -1,5 +1,10 @@
 # Changes
 
+## 1.3.0
+
+- New **Quiet Facility** page in the game's options with a switch. Off gives the game's own music. It is on by default and works without a restart.
+
+
 ## 1.2.1
 
 - The launcher can now update this mod from GitHub. Nothing else changed.

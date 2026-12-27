@@ -1,4 +1,5 @@
 using BepInEx;
+using BepInEx.Configuration;
 using Footlong;
 using Footlong.AI;
 using Footlong.Content;
@@ -8,16 +9,34 @@ using UnityEngine;
 using HarmonyLib;
 using FMOD.Studio;
 using System.Collections.Generic;
+using ConfigPage = Footlong.VendOS.ConfiguR.ConfiguR;
 
 namespace QuietFacility
 {
-    [BepInPlugin("local.retubed.quietfacility", "Quiet Facility", "1.2.1")]
+    [BepInPlugin("local.retubed.quietfacility", "Quiet Facility", "1.3.0")]
     public sealed class Plugin : BaseUnityPlugin
     {
+        const string Id = "local.retubed.quietfacility";
+        static ConfigEntry<bool> power;
+        internal static bool On => power == null || power.Value;
+
         void Awake()
         {
+            power = Config.Bind("General", "On", true, "Off gives the game's own music.");
+            ConfigPage.PortPagesRequested += Add;
             new Harmony("local.retubed.quietfacility").PatchAll(typeof(Plugin).Assembly);
             Logger.LogInfo("Facility music ready");
+        }
+
+        void OnDestroy() => ConfigPage.PortPagesRequested -= Add;
+
+        static void Add(ConfigPage page)
+        {
+            if (page.PortTabs.ContainsKey(Id)) return;
+            page.PortAddPage(Id, "Quiet Facility");
+            var row = page.PortAddRow(Id, page.PortTogglePrefab);
+            row.SetValues("Music only in danger", "Off", "On", () => power.Value ? 1 : 0);
+            row.OnChange.AddListener(value => power.Value = value);
         }
     }
 
@@ -62,7 +81,7 @@ namespace QuietFacility
         static void Postfix(MusicController ____musicController)
         {
             music = ____musicController;
-            if (music && Instance(music).isValid()) Instance(music).setVolume(0f);
+            if (Plugin.On && music && Instance(music).isValid()) Instance(music).setVolume(0f);
         }
 
         internal static bool Owns(MusicController controller) => music && music == controller;
@@ -155,6 +174,7 @@ namespace QuietFacility
         [HarmonyPrefix, HarmonyPatch("Play")]
         static void BeforePlay(MusicController __instance, EventInstance ____musicInstance)
         {
+            if (!Plugin.On) return;
             var facility = Singleton<Facility>.I;
             if (facility && facility.MusicController == __instance && ____musicInstance.isValid())
                 ____musicInstance.setVolume(0f);
@@ -169,6 +189,14 @@ namespace QuietFacility
             var facility = Singleton<Facility>.I;
             bool hub = Hub.Owns(__instance);
             if (!hub && (!facility || facility.MusicController != __instance)) return;
+            if (!Plugin.On)
+            {
+                // Hand the music back to the game once, at full volume.
+                if (owner == __instance) ____musicInstance.setVolume(1f);
+                owner = null;
+                score = null;
+                return;
+            }
             float now = Time.time;
             if (owner != __instance || (!hub && facility.State != Facility.GameState.Playing))
             {

@@ -17,6 +17,10 @@ Facilities stay quiet until something is after you, and the Hub stays quiet unti
 
 It uses the game's own music and your music volume.
 
+## Turn it off
+
+The **Quiet Facility** page of the game's options turns the mod off or on. It works right away.
+
 ## Install
 
 1. In the RETUBED launcher, make sure BepInEx mods are turned on.
